@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manasvi Kulkarni | Portfolio</title>
+<style>
+/* ===== 1. COLOURS (change these to change the whole look) ===== */
+:root{--bg:#0b1020;--card:#151c33;--text:#e8ecf8;--muted:#9aa6c7;--a:#7c8cff;--b:#35e0c2}
+body.light{--bg:#f5f7ff;--card:#fff;--text:#161b2e;--muted:#56607d;--a:#4b5bd6;--b:#087f6b}
+
+/* ===== 2. BASIC LAYOUT ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;transition:background .4s,color .4s}
+canvas{position:fixed;inset:0;z-index:-1}
+nav{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:14px;background:var(--bg);z-index:5}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--b)}
+button{cursor:pointer;border:1px solid var(--a);background:none;color:var(--text);border-radius:20px;padding:3px 12px}
+section{max-width:900px;margin:auto;padding:70px 20px}
+h2{font-size:1.8rem;margin-bottom:24px;color:var(--a)}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--a),var(--b));z-index:10}
+
+/* ===== 3. HERO (first screen) ===== */
+#home{min-height:85vh;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:clamp(2.2rem,7vw,4rem);background:linear-gradient(90deg,var(--a),var(--b),var(--a));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200%}}
+#typing{font-size:1.4rem;min-height:2.2em}
+#typing::after{content:"|";animation:blink .8s infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{display:inline-block;width:max-content;margin-top:20px;padding:10px 24px;border-radius:30px;background:var(--a);color:#fff;text-decoration:none;transition:transform .3s}
+.btn:hover{transform:translateY(-4px) scale(1.04)}
+
+/* ===== 4. CARDS, SKILLS, TIMELINE ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);padding:22px;border-radius:16px;border:1px solid transparent;transition:transform .15s,border-color .3s}
+.card:hover{border-color:var(--b)}
+.tag{font-size:.8rem;color:var(--b)}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chips span{background:var(--card);padding:8px 18px;border-radius:30px;animation:float 3s ease-in-out infinite}
+.chips span:nth-child(even){animation-delay:1.5s}
+@keyframes float{50%{transform:translateY(-8px)}}
+.timeline{border-left:3px solid var(--a);padding-left:22px}
+.timeline div{margin-bottom:24px}
+
+/* ===== 5. CONTACT FORM ===== */
+label{display:block;margin-bottom:14px}
+input,textarea{display:block;width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1px solid var(--muted);background:var(--bg);color:var(--text);font:inherit}
+button.btn{border:0;font:inherit}
+ul{padding-left:20px}
+.link{color:var(--b)}
+h3{margin-bottom:10px}
+section{scroll-margin-top:60px}
+
+/* ===== NEW: glow, orbit, filters, popup ===== */
+#glow{position:fixed;width:320px;height:320px;margin:-160px;border-radius:50%;background:radial-gradient(circle,rgba(53,224,194,.16),transparent 70%);pointer-events:none;left:-999px;top:0;z-index:-1}
+.orbit{position:relative;width:260px;height:260px;margin:0 auto 30px;border:2px dashed var(--a);border-radius:50%;animation:spin 18s linear infinite}
+.orbit b{position:absolute;left:50%;top:50%;width:90px;margin:-16px -45px;text-align:center;background:var(--card);border-radius:20px;transform:rotate(var(--r)) translate(130px) rotate(calc(-1*var(--r)))}
+.orbit b span{display:block;animation:spin 18s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.filters .active{background:var(--a);color:#fff}
+#grid .card{cursor:pointer;text-align:left;font:inherit;color:var(--text);border-radius:16px;padding:22px;background:var(--card);border:1px solid transparent;animation:pop .5s both}
+#grid .card:hover{border-color:var(--b)}
+@keyframes pop{from{opacity:0;scale:.8}}
+dialog{margin:auto;max-width:min(480px,90vw);background:var(--card);color:var(--text);border:2px solid var(--b);border-radius:16px;padding:26px}
+dialog[open]{animation:pop .3s}
+dialog::backdrop{background:#000a}
+dialog a{color:var(--b);display:block;margin:10px 0}
+
+/* ===== 6. SCROLL ANIMATION ===== */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.reveal.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.card.touched{border-color:var(--b)!important;transform:scale(1.04)!important}
+.btn:active{transform:scale(.95)}
+
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<canvas id="bg"></canvas>
+<div id="glow"></div>
+
+<nav>
+  <a href="#home">Home</a><a href="#about">About</a><a href="#skills">Skills</a>
+  <a href="#projects">Projects</a><a href="#journey">Journey</a><a href="#certifications">Certifications</a>
+  <a href="#languages">Languages</a><a href="#contact">Contact</a>
+  <button id="theme">Light / Dark</button>
+</nav>
+
+<section id="home">
+  <p>Hello, I am</p>
+  <h1>Manasvi Kulkarni</h1>
+  <p id="typing"></p>
+  <p>📧 <a class="link" href="mailto:manaswikulkarni9@gmail.com">manaswikulkarni9@gmail.com</a></p>
+  <p>📱 <a class="link" href="tel:+919923076477">+91 99230 76477</a></p>
+  <p>🔗 <a class="link" href="https://www.linkedin.com/in/manasvi-kulkarni-4a1410294 target="_blank">LinkedIn</a></p>
+    <p>💻 <a class="link" href="https://github.com/manasvi-kulkarni08" target="_blank">GitHub</a></p>
+  <p>📍 Ashta, Dist. Sangli, Maharashtra</p>
+  <p>🟢 Status: Open to internship and job opportunities</p>
+  <!-- Keep resume.pdf in the same folder as this file -->
+  <a class="btn" href="resume.pdf" download>Download Resume</a>
+</section>
+
+<section id="about" class="reveal">
+  <h2>About Me</h2>
+  <p>MCA (Master of Computer Applications) second-year student with a strong interest in technology and a willingness to learn.</p>
+  <p>Looking for an opportunity to begin my professional journey in an organisation where I can apply my knowledge, strengthen my problem-solving and communication skills, and contribute to meaningful projects while growing with the team.</p>
+</section>
+
+<section id="skills" class="reveal">
+  <h2>Technical Skills</h2>
+  <div class="orbit" aria-hidden="true">
+    <b style="--r:0deg"><span>Python</span></b><b style="--r:90deg"><span>HTML</span></b>
+    <b style="--r:180deg"><span>CSS</span></b><b style="--r:270deg"><span>JS</span></b>
+  </div>
+  <!-- Keep only the skills you can explain in an interview -->
+  <div class="grid">
+    <div><h3>Programming Languages</h3><div class="chips"><span>Python</span><span>JavaScript</span><span>SQL</span></div></div>
+    <div><h3>Web Technologies</h3><div class="chips"><span>HTML</span><span>CSS</span><span>Bootstrap</span><span>Django (learning)</span></div></div>
+    <div><h3>Libraries</h3><div class="chips"><span>Pandas </span><span>NumPy</span></div></div>
+    <div><h3>Databases</h3><div class="chips"><span>MySQL</span><span>PostgreSQL </span></div></div>
+    <div><h3>Development Tools</h3><div class="chips"><span>VS Code</span><span>PyCharm</span><span>Jupyter Notebook</span><span>Git</span><span>GitHub</span><span>Microsoft Excel</span><span>Power BI</span></div></div>
+  </div>
+</section>
+
+<section id="projects" class="reveal">
+  <h2>Projects</h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+  <dialog id="popup"></dialog>
+</section>
+
+<section id="journey" class="reveal">
+  <h2>My Journey</h2>
+  <div class="timeline">
+    <div><b>2020</b><p>SSC, State Board: 87.80%</p></div>
+    <div><b>2020 to 2022</b><p>HSC, State Board: 61.33%</p></div>
+    <div><b>2022 to 2025</b><p>BCS (Entire), Shivaji University: 75.68%, CGPA 8.96</p></div>
+    <div><b>2025 to Present</b><p>MCA, Warana University. First year: 85.03%, CGPA 8.95</p></div>
+    <div><b>Data Analytics Internship</b><p>Pratinik Infotech</p></div>
+    <div><b>12/2026 to Present</b><p>Python Full Stack Intern, Compcare IT Solutions. Recently joined and learning Python full stack development.</p></div>
+  </div>
+</section>
+
+<section id="certifications" class="reveal">
+  <h2>Certifications</h2>
+  <div class="grid">
+    <div class="card"><h3>Python Programming</h3><p>Certificate of completion, Compcare IT Solutions</p></div>
+    <div class="card"><h3>Future Skills Training in Core Java</h3><p>FUEL (Friends Union Energising Lives), Pune</p></div>
+    <div class="card"><h3>C and C++ Programming</h3><p>Skill Infotech</p></div>
+  </div>
+</section>
+
+<section id="languages" class="reveal">
+  <h2>Languages</h2>
+  <div class="chips"><span>English</span><span>Marathi</span><span>Hindi</span></div>
+</section>
+
+<section id="contact" class="reveal">
+  <h2>Send Me a Message</h2>
+  <!-- CHANGE: replace YOUR_FORM_ID with your Formspree ID -->
+  <form class="card" action="https://formspree.io/f/mbgyqwog" method="POST">
+    <label>Full Name<input type="text" name="name" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label>Subject<input type="text" name="subject" required></label>
+    <label>Message<textarea name="message" rows="5" required></textarea></label>
+    <button type="submit" class="btn">Send Message</button>
+  </form>
+</section>
+
+<script>
+
+const projects = [
+  {
+    title: "Next Adventure: Travel Website",
+    type: "Web",
+    status: "Completed",
+    about: "Developed the frontend of a travel website using VS Code.",
+    tools: "HTML, CSS, JavaScript",
+    link: "https://github.com/manasvi-kulkarni08/next-adventure-travel-website.git"
+  },
+  {
+    title: "JOY Store Annual Sales Report Dashboard",
+    type: "Data",
+    status: "Completed",
+    about: "An interactive dashboard with pivot tables, charts and slicers to identify sales trends.",
+    tools: "Microsoft Excel",
+    link: "https://github.com/manasvi-kulkarni08/joy-store-sales-dashboard.git"
+  },
+  {
+    title: "Sakhiii E-Commerce Sales Dashboard",
+    type: "Data",
+    status: "Completed",
+    about: "An interactive dashboard to analyze sales, profit and customer trends across categories, states and payment modes.",
+    tools: "Microsoft Power BI",
+    link: "https://github.com/manasvi-kulkarni08/Sakhiii-E-Commerce-Sales-Dashboard"
+  },
+  
+  {
+    title: "QueueCare",
+    type: "Web",
+    status: "In progress",
+    about: "A clinic appointment and queue system.",
+    tools: "VS code editor",
+    link: ""
+  }
+];
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* A. Typing effect */
+const words = ["MCA Student", "Aspiring Python Developer", "Python Full Stack Intern"];
+let w = 0, c = 0, deleting = false;
+function type(){
+  c += deleting ? -1 : 1;
+  $("typing").textContent = words[w].slice(0, c);
+  let wait = deleting ? 50 : 100;
+  if(!deleting && c === words[w].length){ deleting = true; wait = 1500; }
+  else if(deleting && c === 0){ deleting = false; w = (w + 1) % words.length; }
+  setTimeout(type, wait);
+}
+type();
+
+/* B. Show sections while scrolling */
+const watcher = new IntersectionObserver(list =>
+  list.forEach(e => { if(e.isIntersecting) e.target.classList.add("show"); }), {threshold:.1});
+document.querySelectorAll(".reveal").forEach(el => watcher.observe(el));
+
+/* C. Progress bar at top */
+addEventListener("scroll", () => {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $("progress").style.width = (scrollY / max * 100) + "%";
+});
+
+/* D. Build project cards, filters, tilt and popup */
+function make(tag, text, parent){
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+function showProjects(type){
+  $("grid").textContent = "";
+  projects.filter(p => type === "All" || p.type === type).forEach(p => {
+    const card = make("button", "", $("grid"));
+    card.className = "card";
+    make("span", p.status, card).className = "tag";
+    make("h3", p.title, card);
+    make("p", p.about, card);
+    card.onclick = () => openProject(p);
+    if(calm) return;
+    card.onmousemove = e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5;
+      const y = (e.clientY - r.top) / r.height - .5;
+      card.style.transform = `perspective(600px) rotateY(${x*12}deg) rotateX(${-y*12}deg)`;
+    };
+    card.onmouseleave = () => card.style.transform = "";
+  });
+}
+function openProject(p){
+  const box = $("popup");
+  box.textContent = "";
+  make("h3", p.title, box);
+  make("p", p.about, box);
+  make("p", "Tools: " + p.tools, box);
+  if(p.link){
+    const a = make("a", "Open project", box);
+    a.href = p.link; a.target = "_blank";
+  }
+  make("button", "Close", box).onclick = () => box.close();
+  box.showModal();
+}
+["All", ...new Set(projects.map(p => p.type))].forEach((type, i) => {
+  const b = make("button", type, $("filters"));
+  if(i === 0) b.className = "active";
+  b.onclick = () => {
+    document.querySelectorAll("#filters button").forEach(x => x.classList.toggle("active", x === b));
+    showProjects(type);
+  };
+});
+showProjects("All");
+addEventListener("mousemove", e => {
+  $("glow").style.left = e.clientX + "px";
+  $("glow").style.top = e.clientY + "px";
+});
+
+/* E. Light / dark button */
+$("theme").onclick = () => document.body.classList.toggle("light");
+
+/* F. Moving dots background */
+const canvas = $("bg"), ctx = canvas.getContext("2d");
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+resize();
+addEventListener("resize", resize);
+const dots = Array.from({length:70}, () => ({
+  x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+  dx:Math.random()-.5, dy:Math.random()-.5
+}));
+function draw(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(124,140,255,.55)";
+  dots.forEach(d => {
+    d.x += d.dx; d.y += d.dy;
+    if(d.x < 0 || d.x > canvas.width) d.dx *= -1;
+    if(d.y < 0 || d.y > canvas.height) d.dy *= -1;
+    ctx.beginPath(); ctx.arc(d.x, d.y, 2, 0, 7); ctx.fill();
+  });
+  if(!calm) requestAnimationFrame(draw);
+}
+draw();
+
+/* Touch effects for phones */
+function touchGlow(e){
+  $("glow").style.left = e.touches[0].clientX + "px";
+  $("glow").style.top = e.touches[0].clientY + "px";
+}
+addEventListener("touchstart", touchGlow, {passive:true});
+addEventListener("touchmove", touchGlow, {passive:true});
+
+document.addEventListener("touchstart", e => {
+  const card = e.target.closest("div.card, button.card");
+  if(!card || calm) return;
+  card.classList.add("touched");
+  setTimeout(() => card.classList.remove("touched"), 600);
+}, {passive:true});
+</script>
+</body>
+</html>
